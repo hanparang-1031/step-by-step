@@ -98,7 +98,9 @@ export async function load() {
 export const sync = () => { if (!store.demo && store.state && !queue.length && !sending) refresh().catch(() => setStatus('offline')); };
 // 열려 있는 화면을 서버에 알리고, 다른 창에서 바뀐 것이 있으면 바로 맞춘다. 마지막 화면이 닫히면 앱도 함께 꺼진다.
 // 글자를 적거나 작은 창을 연 동안에는 맞추지 않고 기다린다. 화면을 다시 그리면 적던 글이 끊긴다.
-export const writing = () => document.querySelector('#dialog[open]') || document.activeElement?.matches('input,textarea,select');
+// 커서만 놓아둔 빈 칸은 10초 뒤부터 적는 중으로 보지 않는다.
+let typed = 0; if (globalThis.document) for (const n of ['focusin', 'input', 'keydown', 'compositionupdate']) document.addEventListener(n, () => { typed = Date.now(); }, true);
+export const writing = () => { const f = document.activeElement; return !!(document.querySelector('#dialog[open]') || (f?.matches('input,textarea,select') && (f.value || Date.now() - typed < 10000))); };
 export function link(id) {
   const tell = (path, how) => call !== http ? call(path, { id }) : fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }), ...how }).catch(() => {});
   let away = false, lost = 0;

@@ -27,7 +27,7 @@ export function engine({ remote, local, now = Date.now, rest = ms => new Promise
       const list = head === base.head ? base.files : await remote.files(head), got = {};
       if (first && local.state().goals.length && Object.keys(list).length && !answer) return { ask: 'first' };
       for (const part of await Promise.all(Object.keys(list).filter(f => list[f] !== base.files[f]).map(async f => readFile(f, await remote.read(list[f]))))) Object.assign(got, part);
-      if (local.busy()) { base = null; return { wait: true }; }
+      if (first && local.busy()) { base = null; return { wait: true, pushed: 0 }; }
       // 여기부터 local.apply까지는 한 번에 이어져, 그 사이 사용자가 고친 것을 덮어쓰지 않는다.
       const s = stamp(answer); if (s.ask) { base = null; return s; }
       if (first) for (const k in base.entries) if (got[k]) base.entries[k].t = 0; // 처음 만날 때 겹치는 줄은 GitHub의 것을 따른다
@@ -36,6 +36,11 @@ export function engine({ remote, local, now = Date.now, rest = ms => new Promise
       if (first && answer === 'remote') {
         for (const k in base.entries) if (!got[k]) delete base.entries[k];
         ops = [...[...rowsOf(local.state()).keys()].filter(k => !base.entries[k]).map(k => { const [table, id] = split(k); return { op: 'del', table, id }; }), ...ops.filter(o => o.op === 'del' || base.entries[`${o.table}/${o.row.id}`])];
+      }
+      if (ops.length && local.busy()) {
+        // 글을 적는 중이면 화면은 그대로 두고 이 기기의 것만 올린다. base를 남기지 않으므로 받은 것은 다음에 다시 합친다.
+        const files = filesFor(base.entries), n = Object.values(base.entries).filter(e => e.d).length; base = null;
+        const to = n && await remote.write(head, files, `${local.name}: ${n}개 바뀜`); return { wait: true, pushed: to ? n : 0 };
       }
       if (ops.length) { for (const k of await local.apply(ops)) if (base.entries[k]) base.entries[k].h = 1; pulled += ops.length; }
       if (head !== base.head) { base.old = ''; base.head = head; }

@@ -4,7 +4,7 @@ import { PHONE } from '../core/place.js';
 import { engine } from './engine.js';
 import { github } from './github.js';
 
-const SOON = 2500, OFTEN = 10000, WAIT = { net: 30000, busy: 120000, save: 15000 };
+const SOON = 1500, OFTEN = 5000, WAIT = { net: 30000, busy: 120000, save: 15000 };
 // kind: off 연동 안 함, ok 맞음, work 맞추는 중, ask 물어볼 것이 있음, 그 밖은 오류의 이름
 export const link = { ready: false, on: false, kind: 'off', text: '', at: 0, left: 0, ask: null };
 const listeners = new Set(); export const onLink = f => listeners.add(f);
@@ -39,14 +39,15 @@ async function step({ force = false, answer } = {}) {
   if (!r.on) { eng = null; key = ''; return set({ on: false, kind: 'off', ask: null, text: '', at: 0, left: 0 }); }
   if (!r.lead) { eng = null; key = ''; return set({ on: true, ...(r.note || { kind: 'ok' }) }); }
   if (r.key !== key) { key = r.key; eng = engine({ remote: github(key), local }); due = 0; dirty = true; set({ on: true, kind: 'ok', ask: null }); }
-  if (dirty && !writing()) { dirty = false; const left = await eng.touch(); set({ left }); if (left && link.kind !== 'ask' && (link.kind === 'ok' || link.kind === 'work')) due = Math.min(due, Date.now() + SOON); }
+  if (dirty) { dirty = false; const left = await eng.touch(); set({ left }); if (left && link.kind !== 'ask' && (link.kind === 'ok' || link.kind === 'work')) due = Math.min(due, Date.now() + SOON); }
   if (answer || Date.now() >= due) await work(answer);
 }
 /* 한 번에 하나씩만 한다. */
 const turn = how => { const next = (running || Promise.resolve()).then(() => step(how)).catch(() => { eng?.reset(); }); running = next; next.then(() => { if (running === next) running = null; }); return next; };
 export function startLink(id) {
   me = id; subscribe(() => { dirty = true; });
-  const beat = () => { if (!running && !(PHONE && document.hidden)) turn(); setTimeout(beat, 1500); }; beat();
+  const beat = () => { if (!running && !(PHONE && document.hidden)) turn(); }; beat();
+  new Worker(new URL('./clock.js', import.meta.url)).onmessage = beat;
   document.addEventListener('visibilitychange', () => { if (link.on && link.kind !== 'ask' && (!document.hidden || link.left || dirty)) { due = 0; turn(); } });
   window.addEventListener('online', () => { due = 0; turn(); });
 }
