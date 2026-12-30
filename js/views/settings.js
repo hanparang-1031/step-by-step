@@ -5,7 +5,7 @@ import { on, onInput, go, render, toast, openDialog, closeDialog } from '../core
 import { seg, parseNum, icon, buddy } from '../ui/parts.js';
 import { put } from '../domain/build.js';
 import { sample } from '../domain/sample.js';
-import { PHONE } from '../core/place.js';
+import { PHONE, EDITION } from '../core/place.js';
 import { linkSection } from '../ui/link.js';
 import { link } from '../sync/control.js';
 
@@ -31,7 +31,7 @@ export const view = {
     ${PHONE ? '' : html`<section class="panel"><h2>빠른 키</h2><dl class="keys">${[['D', '대시보드'], ['T', '오늘'], ['W', '이번 주'], ['Y', '한 해'], ['G', '목표'], ['N', '새 목표'], ['Esc', '창 닫기']].map(([k, v]) => html`<div><dt><kbd>${k}</kbd></dt><dd>${v}</dd></div>`)}</dl></section>`}
     ${store.demo || PHONE ? '' : html`<section class="panel" id="widget"><h2>바탕화면 작은 창</h2><p>오늘 할 일만 담은 작은 창을 바탕화면에 띄웁니다. 여기에서 체크한 것은 이 화면에도 바로 나타납니다.</p><div class="field"><span class="label">컴퓨터를 켤 때</span>${seg('login', login ? 1 : 0, [[0, '열지 않기'], [1, '함께 열기']], '컴퓨터를 켤 때 작은 창')}<small>Step By Step 폴더가 있는 외장 하드가 연결되어 있어야 열립니다.</small></div><div class="row end"><button class="btn primary" data-act="openWidget">작은 창 열기</button></div></section>
     <section class="panel"><h2>바탕화면 바로가기</h2><p>바탕화면의 아이콘을 두 번 누르면 바로 켜집니다. 외장 하드가 연결되어 있어야 합니다.</p><p class="muted">아이콘을 지웠거나 열리지 않으면 다시 만들어 주세요.</p><div class="row end"><button class="btn" data-act="shortcutSmall">작은 창 바로가기 만들기</button><button class="btn" data-act="shortcut">Step By Step 바로가기 만들기</button></div></section>`}
-    <section class="panel"><h2>그 밖에</h2><div class="row">${!store.demo && html`<button class="btn" data-act="demo">예시 화면 둘러보기</button>${PHONE ? '' : html`<button class="btn" data-act="quit">앱 끄기</button>`}`}${store.demo && html`<button class="btn primary" data-act="leaveDemo">내 목표로 돌아가기</button>`}</div></section>`;
+    <section class="panel"><h2>그 밖에</h2><p class="muted">Step By Step ${EDITION}판</p><div class="row">${!store.demo && html`<button class="btn" data-act="demo">예시 화면 둘러보기</button>${PHONE ? '' : html`<button class="btn" data-act="quit">앱 끄기</button>`}`}${store.demo && html`<button class="btn primary" data-act="leaveDemo">내 목표로 돌아가기</button>`}</div></section>`;
   },
   after() { if (login == null && !store.demo && !PHONE) widget().then(r => { login = r.login; if (login) render(); }).catch(() => {}); },
 };

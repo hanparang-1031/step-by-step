@@ -7,7 +7,7 @@ export const VERSION = 5;
 // 앱을 쓰는 방법에 대한 설정. 목표나 기록이 아니므로 예시를 둘러보는 중에 바꿔도 저장한다.
 const OWN = ['look', 'budget', 'notify'], isOwn = o => o.table === 'settings' && OWN.includes(o.op === 'put' ? o.row.id : o.id);
 const listeners = new Set();
-let ctx = null, queue = [], sending = false, timer = null, rev = 0, refusals = 0;
+let ctx = null, queue = [], sending = false, timer = null, rev = 0;
 export const store = { state: null, demo: false, status: 'ok' };
 export const subscribe = f => listeners.add(f);
 const emit = () => { ctx = null; listeners.forEach(f => f()); };
@@ -71,7 +71,7 @@ async function flush() {
       if (other && !queue.length) await refresh();
     } catch (e) {
       if (e.status && e.status < 500) { // 서버가 받지 않는 변경은 버리고 저장된 상태로 돌아간다.
-        queue = []; keep(); refusals++; await refresh().catch(() => {}); sending = false; setStatus('rejected', e.message); if (queue.length) flush(); return;
+        queue = []; keep(); await refresh().catch(() => {}); sending = false; setStatus('rejected', e.message); if (queue.length) flush(); return;
       }
       setStatus('offline'); timer = setTimeout(flush, 3000); break;
     }
@@ -79,9 +79,6 @@ async function flush() {
   sending = false;
 }
 export const retry = () => flush();
-// 연동에서 쓴다: 저장이 모두 끝났는지, 서버가 받지 않은 묶음이 몇 번 있었는지
-export async function settled() { flush(); while (sending) await new Promise(r => setTimeout(r, 30)); return !queue.length; }
-export const refused = () => refusals;
 function setStatus(s, message = '') { if (store.status === s && s !== 'rejected') return; store.status = s; store.message = message; document.dispatchEvent(new CustomEvent('savestatus')); }
 async function refresh() { const s = await call('/api/state'); if (store.demo || queue.length || s.rev < rev) return; rev = s.rev; store.state = s; emit(); }
 export async function load() {
