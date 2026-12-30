@@ -1,0 +1,38 @@
+/* 디자인 값. 색은 이 파일에서만 정한다. 다른 파일은 역할 이름(--main, --soft …)만 쓴다. */
+@font-face{font-family:Pretendard;src:url(../fonts/PretendardVariable.woff2) format("woff2");font-weight:45 920;font-display:swap}
+@font-face{font-family:Jua;src:url(../fonts/Jua.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+20-2B,U+2D,U+2F-7E,U+3131-318E,U+AC00-D7A3}
+:root{
+  --title:Jua,Pretendard,"Malgun Gothic",sans-serif;--body:Pretendard,"Malgun Gothic",system-ui,sans-serif;
+  --r-s:8px;--r-m:12px;--r-l:16px;--fs:16px;--w:2.5px;--go:.26s cubic-bezier(.2,.8,.2,1);
+}
+:root[data-size=l]{--fs:18px}:root[data-size=xl]{--fs:20px}
+
+/* 1. 테마: 함께 놓였을 때 한 장면이 떠오르는 색 조합.
+   wall 벽지, paper 창 바탕, pen 외곽선과 글, main 할 일과 집중 목표, frame 창 제목, soft 틈틈이 목표, pop 지금 고른 것 */
+:root,[data-palette=sticker]{--wall:#fff0ea;--paper:#fffaf1;--pen:#262b3f;--main:#ff8a5c;--frame:#ff9fb0;--soft:#9dbbe8;--pop:#ffdc5e;--nh:285}
+[data-palette=soda]{--wall:#f5ceb3;--paper:#fff1e0;--pen:#2a1a2e;--main:#ff8b2b;--frame:#b3a1f2;--soft:#54c3cf;--pop:#ffcb45;--nh:310}
+[data-palette=comic]{--wall:#d6cacd;--paper:#fbf3ea;--pen:#26202e;--main:#ff7a55;--frame:#69b8e6;--soft:#eebf48;--pop:#ffb0bf;--nh:300}
+[data-palette=video]{--wall:#e9ecf0;--paper:#ffffff;--pen:#1f2430;--main:#ff86b8;--frame:#4fc0c6;--soft:#ffc14d;--pop:#c5e96b;--nh:255}
+[data-palette=mint]{--wall:#c9ebdc;--paper:#fffaf0;--pen:#3a2520;--main:#f4977a;--frame:#8bd6b9;--soft:#cfa98b;--pop:#ffe28a;--nh:45}
+[data-palette=jelly]{--wall:#ddd3fa;--paper:#fcf9ff;--pen:#2c2350;--main:#b291ff;--frame:#ffa3d2;--soft:#86d4ea;--pop:#fff07c;--nh:290}
+
+/* 2. 역할: 화면은 이 이름과 main, frame, soft, pop만 쓴다. */
+:root{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,[data-palette]{
+  --bg:var(--wall);--panel:var(--paper);--raise:color-mix(in oklab,var(--paper) 45%,#fff);--ink:var(--pen);--out:var(--pen);--drop:var(--pen);
+  --muted:color-mix(in oklab,var(--pen) 76%,var(--paper));--track:color-mix(in oklab,var(--pen) 11%,var(--paper));--line:color-mix(in oklab,var(--pen) 20%,var(--paper));
+  --warn:#a11a26;--dose:38%;--on:var(--pen);
+}
+/* 어두운 화면: 벽과 창만 어두워지고 색 조합은 그대로다. */
+[data-theme=dark],[data-theme=dark] [data-palette]{
+  --bg:oklch(.24 .035 var(--nh));--panel:oklch(.315 .035 var(--nh));--raise:oklch(.38 .035 var(--nh));--ink:oklch(.96 .012 var(--nh));--out:oklch(.9 .025 var(--nh));--drop:oklch(.14 .03 var(--nh));
+  --muted:oklch(.82 .02 var(--nh));--track:oklch(.42 .03 var(--nh));--line:oklch(.46 .03 var(--nh));--warn:#ffab9f;--dose:15%;
+}
+/* 색의 농도(조금, 절반 넘게)와 벽지 칸, 스티커 그림자 */
+:root,[data-palette]{
+  --some:color-mix(in oklab,var(--main) 35%,var(--panel));--most:color-mix(in oklab,var(--main) 68%,var(--panel));--tint:color-mix(in oklab,var(--pop) var(--dose),var(--panel));--desk:color-mix(in oklab,var(--frame) var(--dose),var(--panel));--off:color-mix(in oklab,var(--ink) 26%,var(--panel));--fin:color-mix(in oklab,var(--soft) var(--dose),var(--panel));--grid:color-mix(in oklab,var(--ink) 7%,var(--bg));
+  --box:0 0 0 var(--w) var(--out),4px 5px 0 var(--w) var(--drop);--key:0 0 0 2px var(--out),2px 4px 0 2px var(--drop);--rim:0 0 0 2px var(--out);
+}
+
+/* 3. 목표의 순위: 색은 어느 목표인지가 아니라 얼마나 중요한지를 말한다. */
+[data-rank=focus]{--g:var(--main)}[data-rank=keep]{--g:var(--soft)}[data-rank=rest]{--g:var(--off)}

@@ -1,0 +1,56 @@
+// 언제 맞출지 정한다. 고친 뒤 잠깐 기다렸다가 올리고, 그 밖에는 때때로 새 내용이 있는지 묻는다.
+import { store, subscribe, api, commit, settled, refused, writing } from '../core/store.js';
+import { PHONE } from '../core/place.js';
+import { engine } from './engine.js';
+import { github } from './github.js';
+
+const SOON = 2500, OFTEN = 10000, WAIT = { net: 30000, busy: 120000, save: 15000 };
+// kind: off 연동 안 함, ok 맞음, work 맞추는 중, ask 물어볼 것이 있음, 그 밖은 오류의 이름
+export const link = { ready: false, on: false, kind: 'off', text: '', at: 0, left: 0, ask: null };
+const listeners = new Set(); export const onLink = f => listeners.add(f);
+const set = o => { const old = JSON.stringify(link); Object.assign(link, o); if (JSON.stringify(link) !== old) listeners.forEach(f => f()); };
+let me = '', eng = null, key = '', due = 0, dirty = false, running = null;
+
+const talk = (what, more) => api('/api/sync', { do: what, id: me, ...more });
+const local = {
+  name: PHONE ? '휴대폰' : '컴퓨터', state: () => store.state, busy: () => writing() || store.demo, settle: settled,
+  load: async () => (await talk('load')).base, keep: base => talk('keep', { base }),
+  async apply(ops) {
+    const before = refused(), bad = []; commit(ops);
+    if (!(await settled())) return bad; // 저장이 끝나지 않았으면 이어지는 settle에서 멈춘다
+    if (refused() === before) return bad;
+    for (const o of ops) { const n = refused(); commit([o]); await settled(); if (refused() !== n && o.op === 'put') bad.push(`${o.table}/${o.row.id}`); }
+    return bad;
+  },
+};
+async function work(answer) {
+  set({ kind: 'work' });
+  try {
+    const r = await eng.run(answer);
+    if (r.ask) { set({ kind: 'ask', ask: { what: r.ask, count: r.count || 0 } }); due = Infinity; return; }
+    if (r.wait || r.again) { set({ kind: 'ok' }); due = Date.now() + 5000; return; }
+    set({ kind: 'ok', text: '', at: Date.now(), left: eng.pending(), ask: null }); due = Date.now() + OFTEN;
+  } catch (e) { set({ kind: e.kind || 'other', text: e.kind ? e.message : '맞추다가 문제가 생겼습니다. 기록은 이 기기에 그대로 있습니다. 조금 뒤에 다시 맞춥니다.' }); if (!e.kind) console.error(e); due = Date.now() + (WAIT[e.kind] || 600000); }
+}
+async function step({ force = false, answer } = {}) {
+  if (store.closed || store.demo || !store.state) return;
+  const r = await talk('turn', { force, note: link.on && eng ? { kind: link.kind, text: link.text, at: link.at, left: link.left, ask: link.ask } : null });
+  set({ ready: true });
+  if (!r.on) { eng = null; key = ''; return set({ on: false, kind: 'off', ask: null, text: '', at: 0, left: 0 }); }
+  if (!r.lead) { eng = null; key = ''; return set({ on: true, ...(r.note || { kind: 'ok' }) }); }
+  if (r.key !== key) { key = r.key; eng = engine({ remote: github(key), local }); due = 0; dirty = true; set({ on: true, kind: 'ok', ask: null }); }
+  if (dirty && !writing()) { dirty = false; const left = await eng.touch(); set({ left }); if (left && link.kind !== 'ask' && (link.kind === 'ok' || link.kind === 'work')) due = Math.min(due, Date.now() + SOON); }
+  if (answer || Date.now() >= due) await work(answer);
+}
+/* 한 번에 하나씩만 한다. */
+const turn = how => { const next = (running || Promise.resolve()).then(() => step(how)).catch(() => { eng?.reset(); }); running = next; next.then(() => { if (running === next) running = null; }); return next; };
+export function startLink(id) {
+  me = id; subscribe(() => { dirty = true; });
+  const beat = () => { if (!running && !(PHONE && document.hidden)) turn(); setTimeout(beat, 1500); }; beat();
+  document.addEventListener('visibilitychange', () => { if (link.on && link.kind !== 'ask' && (!document.hidden || link.left || dirty)) { due = 0; turn(); } });
+  window.addEventListener('online', () => { due = 0; turn(); });
+}
+export const syncNow = () => { due = 0; return turn({ force: true }); };
+export const reply = answer => turn({ force: true, answer });
+export async function connect(newKey) { await github(newKey).open(); await talk('key', { key: newKey }); eng = null; key = ''; await syncNow(); }
+export async function disconnect() { await (running || Promise.resolve()); await talk('key', { key: '' }); await turn({ force: true }); }
