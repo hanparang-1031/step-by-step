@@ -4,6 +4,7 @@
 import * as D from '../core/dates.js';
 import * as P from './plan.js';
 import { put } from './build.js';
+import { actual } from './took.js';
 
 export const toMin = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
 export const toTime = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
@@ -26,7 +27,9 @@ export function dayBlocks(c, d, today) {
     const p = P.planAt(a, d), log = c.byAction.get(a.id).get(d) || null, on = plannedOn(c, a, g, d); if (!log && !on) continue;
     // 되는 날에 하는 일은 지나간 빈자리를 못 한 일로 보이지 않는다.
     if (!log && d < today && !P.fixedOn(a, g, d)) continue;
-    out.push({ goal: g, action: a, plan: p, log, time: P.timeOn(c, a, d), mins: minsOf(c, a, p), state: log ? (log.kind === 'skip' ? 'skip' : P.isSwap(log) ? 'swap' : 'do') : d < today ? 'miss' : 'plan' });
+    // 한 일은 계획한 시각이 아니라 실제로 한 시각에 놓는다. 그 시각을 모르면 계획한 시각을 쓴다.
+    const usual = minsOf(c, a, p), real = log?.kind === 'do' ? actual(c, log, usual) : null;
+    out.push({ goal: g, action: a, plan: p, log, time: real?.from || P.timeOn(c, a, d), mins: real ? real.mins : usual, state: log ? (log.kind === 'skip' ? 'skip' : P.isSwap(log) ? 'swap' : 'do') : d < today ? 'miss' : 'plan' });
   }
   return out.sort(before);
 }

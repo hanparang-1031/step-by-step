@@ -8,6 +8,7 @@ import { ctxOf, setting } from '../core/store.js';
 import { on, toast, openDialog, run } from '../core/app.js';
 import { icon } from './parts.js';
 import { hue } from './hue.js';
+import './took.js';
 
 const MARK = { do: '했음', swap: '대신 했음', skip: '쉼', miss: '기록 없음', plan: '예정' };
 const mark = b => (b.state === 'do' ? icon('check', 14) : b.state === 'swap' ? icon('swap', 14) : '');
@@ -48,8 +49,9 @@ document.addEventListener('pointerup', e => {
   const stop = x => { x.stopPropagation(); x.preventDefault(); }; window.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => window.removeEventListener('click', stop, true));
   const col = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.matches('.tt-col')); if (!col) return;
   const r = col.getBoundingClientRect(), raw = +col.dataset.from + (e.clientY - g.grab - r.top) / r.height * g.all, time = S.toTime(Math.max(0, Math.min(1410, Math.round(raw / 15) * 15)));
-  const { id, date } = g.el.dataset, to = col.dataset.date, c = ctxOf(), a = c.state.actions.find(x => x.id === id), p = P.nextPlan(a, date); if (to === date && time === P.timeOn(c, a, date)) return;
-  if (c.byAction.get(id).get(date)) return toast('이미 기록한 일은 옮기지 않습니다.');
+  const { id, date } = g.el.dataset, to = col.dataset.date, c = ctxOf(), a = c.state.actions.find(x => x.id === id), p = P.nextPlan(a, date); if (to === date && !c.byAction.get(id).get(date) && time === P.timeOn(c, a, date)) return;
+  const log = c.byAction.get(id).get(date);
+  if (log) return to !== date ? toast('한 일은 다른 날로 옮기지 않습니다. 같은 날 안에서 시각만 고칠 수 있습니다.') : log.kind === 'do' ? run('tookMove', { id, date, time }) : toast('쉰 날은 옮기지 않습니다.');
   const fixed = !P.isFlex(p) && !P.isSpan(p); if (to !== date && (fixed || S.everyDay(p))) return toast(`${a.title}: 하는 요일이 정해져 있어 시간만 옮길 수 있습니다. 요일은 목표 고치기에서 바꿉니다.`);
   const go = when => run('slotMove', { id, date, to, time, when }); if (P.isSpan(p) || p.repeat === 'month') return go('once');
   openDialog('언제부터 이렇게 할까요?', html`<p><b>${a.title}</b>을 ${D.fmtDow(to)} ${time}로 옮깁니다.</p><div class="picks"><button class="btn" data-act="slotMove" data-id="${id}" data-date="${date}" data-to="${to}" data-time="${time}" data-when="once">이번만 옮기기</button><button class="btn" data-act="slotMove" data-id="${id}" data-date="${date}" data-to="${to}" data-time="${time}" data-when="week">매주 ${D.DAYS[D.dow(to)]}요일마다 이 시각에 하기</button></div>`);

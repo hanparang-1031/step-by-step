@@ -34,3 +34,12 @@ function draw(c, g, t) {
 }
 /* 집중 목표는 카드 전체에 색을 칠하고, 틈틈이 하는 목표는 흰 카드에 그림만 색을 쓴다. */
 export const picture = (c, g, t) => { const [pic, num, say] = draw(c, g, t); return html`<a class="pic ${g.status === 'focus' ? 'solid' : ''}" ${hue(g)} href="#goal/${g.id}" aria-label="${g.title}, ${say}"><h3>${g.title}</h3><div class="pic-in"><div class="pic-draw" aria-hidden="true">${pic}</div>${num}</div></a>`; };
+
+/* 삶의 균형: 영역마다 부채꼴 하나. 길이가 성취율이다. 목표가 없는 영역은 빈 칸으로 남긴다. */
+export function rose(areas) {
+  const R = 92, X = 170, Y = 138, n = areas.length, at = (r, k) => { const w = 2 * Math.PI * k / n; return `${(X + r * Math.sin(w)).toFixed(1)} ${(Y - r * Math.cos(w)).toFixed(1)}`; }, pct = s => Math.round(s * 100);
+  const known = areas.filter(x => x.s != null), low = known.length > 1 && known.reduce((a, b) => (b.s < a.s ? b : a)), even = known.length > 1 && known.every(x => pct(x.s) === pct(low.s)), say = x => (!x.n ? '목표 없음' : x.s == null ? '기록 전' : `${pct(x.s)}%`);
+  const wedge = (x, i) => { const r = R * Math.max(0.04, Math.min(1, x.s)); return html`<path class="r-w" data-hue="${i % 5 + 1}" d="M${X} ${Y}L${at(r, i)}A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${at(r, i + 1)}Z"><title>${x.a} ${say(x)}</title></path>`; };
+  const label = (x, i) => { const w = 2 * Math.PI * (i + 0.5) / n, s = Math.sin(w), y = Y - (R + 14) * Math.cos(w); return html`<text class="${x.n ? '' : 'none'}" x="${(X + (R + 12) * s).toFixed(1)}" y="${(y - 2).toFixed(1)}" text-anchor="${s > 0 ? 'start' : 'end'}">${x.a}${x.n ? html`<tspan x="${(X + (R + 12) * s).toFixed(1)}" dy="20">${say(x)}</tspan>` : ''}</text>`; };
+  return html`<section class="panel"><h2>삶의 균형</h2><p class="sub">${!known.length ? '하루 이틀 기록하면 영역마다 칸이 찹니다.' : even ? '영역마다 성취율이 고릅니다.' : low ? html`가장 낮은 곳은 <b>${low.a}</b>입니다.` : '영역마다 지금까지의 성취율입니다.'}</p><svg class="rose" viewBox="0 0 340 280" role="img" aria-label="삶의 영역별 성취율. ${areas.map(x => `${x.a} ${say(x)}`).join(', ')}">${[0.25, 0.5, 0.75, 1].map(k => html`<circle class="r-g" cx="${X}" cy="${Y}" r="${R * k}"/>`)}${areas.map((_, i) => html`<path class="r-g" d="M${X} ${Y}L${at(R, i)}"/>`)}${areas.map((x, i) => (x.n && x.s != null ? wedge(x, i) : ''))}${areas.map(label)}</svg>${areas.some(x => !x.n) ? html`<p class="sub">흐린 이름은 아직 목표가 없는 영역입니다.</p>` : ''}</section>`;
+}

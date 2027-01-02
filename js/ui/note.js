@@ -8,6 +8,7 @@ import { on, onInput, lazy, render, toast, openDialog, closeDialog } from '../co
 import { icon, seg } from './parts.js';
 import { put } from '../domain/build.js';
 import { at } from '../domain/periods.js';
+import { tookRow } from './took.js';
 
 const keyed = (g, date, a) => ({ id: N.dayId(date, g, a), goal_id: g.id, action_id: a || null, kind: 'day', date });
 const save = (id, date, patch) => { const c = ctxOf(), a = c.state.actions.find(x => x.id === id); return a && commit(N.noteOps(c, keyed(c.goal.get(a.goal_id), date, id), patch)); };
@@ -18,7 +19,7 @@ const why = (a, date, b) => pick(N.WHYS, 'noteWhy', b.why, a.id, date, `${a.titl
 export function jot(a, g, date, log) {
   if (!log) return '';
   const c = ctxOf(), n = c.note.get(N.dayId(date, g, a.id)), b = N.bodyOf(c, n), ask = b.ask || g.config.ask, box = (f, v, ph) => html`<input data-in="note" data-auto data-f="${f}" data-id="${a.id}" data-date="${date}" data-key="${f}${a.id}${date}" value="${v || ''}" maxlength="1000" placeholder="${ph}" aria-label="${a.title}: ${ph}" autocomplete="off">`;
-  return html`<div class="jot">${log.kind === 'do' ? pick(N.FEELS, 'noteFeel', b.feel, a.id, date, `${a.title} 느낌`) : why(a, date, b)}<div class="jot-in">${ask && log.kind === 'do' ? box('answer', b.answer, ask) : ''}${box('memo', b.memo, '한 줄 메모 (선택)')}</div></div>`;
+  return html`<div class="jot">${tookRow(a, date, log)}${log.kind === 'do' ? pick(N.FEELS, 'noteFeel', b.feel, a.id, date, `${a.title} 느낌`) : why(a, date, b)}<div class="jot-in">${ask && log.kind === 'do' ? box('answer', b.answer, ask) : ''}${box('memo', b.memo, '한 줄 메모 (선택)')}</div></div>`;
 }
 export const whyRow = (a, g, date) => why(a, date, N.bodyOf(ctxOf(), ctxOf().note.get(N.dayId(date, g, a.id))));
 

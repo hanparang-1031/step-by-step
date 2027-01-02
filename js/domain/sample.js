@@ -17,6 +17,7 @@ export function sample(today) {
   const w = add('체중 유지하기', 'keep', { low: 68, high: 71, unit: 'kg', fix: '사흘 동안 저녁 산책하기' }, {}, 'keep');
   const fam = add('부모님과 더 가깝게 지내기', 'dir', { promise: '주말에 함께 점심 먹기' }, {}, 'keep');
   const quarterly = add('분기마다 가계부 결산하기', 'habit', {}, { title: '석 달 지출 정리하기', unit: '시간', base: 2, min: 1 }, 'keep');
+  const checkedAt = (d, name) => { const [h, m] = { '책 읽기': [22, 30], '근력 운동': [20, 20], '시험 공부': [20, 30] }[name] || [21, 0], x = new Date(`${d}T00:00`); x.setMinutes(h * 60 + m + Math.round(rnd() * 8 - 4) * 10); return x.toISOString(); };
   const log = (g, date, kind, amount, id, note = '') => put('logs', { id, goal_id: g.id, action_id: null, date, kind, level: null, amount, note, created: date, unit: '' });
   for (const d of D.range(start, today)) {
     const last = d === today;
@@ -24,7 +25,7 @@ export function sample(today) {
       if (i.span) continue;
       if (i.kind !== 'due' && rnd() > 0.35) continue;
       const x = rnd(); if (last ? i.action.title !== '근력 운동' : x > 0.8) continue;
-      const min = x > 0.68, h = !last && x > 0.58 && !min && i.action.helps[0]; run([put('logs', { id: `${d}_${i.action.id}`, goal_id: i.goal.id, action_id: i.action.id, date: d, kind: 'do', level: h ? 'swap' : min ? 'min' : 'base', amount: h ? h.amount : min ? i.amount.min : i.amount.base, note: h ? h.title : '', created: d, unit: h ? h.unit : i.goal.form === 'sum' ? '' : i.amount.unit })]);
+      const min = x > 0.68, h = !last && x > 0.58 && !min && i.action.helps[0]; run([put('logs', { id: `${d}_${i.action.id}`, goal_id: i.goal.id, action_id: i.action.id, date: d, kind: 'do', level: h ? 'swap' : min ? 'min' : 'base', amount: h ? h.amount : min ? i.amount.min : i.amount.base, note: h ? h.title : '', created: checkedAt(d, i.action.title), unit: h ? h.unit : i.goal.form === 'sum' ? '' : i.amount.unit })]);
     }
     if (rnd() < 0.5 && !last) run([log(late, d, 'slip', 1, `s${d}`)]);
     if (D.diff(start, d) % 7 === 0 && d < D.add(today, -6)) run([log(w, d, 'measure', Math.round((69.6 + Math.sin(D.diff(start, d) / 14) * 1.7 + rnd() * 0.4) * 10) / 10, `w${d}`)]);

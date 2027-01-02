@@ -6,8 +6,8 @@ import { isTime, toMinutes } from './units.js';
 // 기록을 목표별, 행동별로 찾기 쉽게 정리한다. 목표에서 쓰지 않는 기간에 적어 둔 몫과 중간 목표는 빼 두고, 지우지는 않는다.
 // all을 주면 빼지 않고 모두 담는다.
 export function index(state, all = false) {
-  const c = { state, goal: new Map(), actions: new Map(), steps: new Map(), logs: new Map(), byAction: new Map(), targets: new Map(), parts: new Map(), allParts: new Map(), notes: new Map(), note: new Map(), slots: new Map() };
-  for (const x of state.settings || []) if (x.id.startsWith('slot-') && x.value) c.slots.set(x.id.slice(5), x.value);
+  const c = { state, goal: new Map(), actions: new Map(), steps: new Map(), logs: new Map(), byAction: new Map(), targets: new Map(), parts: new Map(), allParts: new Map(), notes: new Map(), note: new Map(), slots: new Map(), took: new Map() };
+  for (const x of state.settings || []) if (x.id.startsWith('slot-') && x.value) c.slots.set(x.id.slice(5), x.value); else if (x.id.startsWith('took-') && x.value) c.took.set(x.id.slice(5), x.value);
   for (const g of state.goals) { c.goal.set(g.id, g); c.actions.set(g.id, []); c.steps.set(g.id, []); c.logs.set(g.id, []); c.targets.set(g.id, []); c.parts.set(g.id, []); c.allParts.set(g.id, []); c.notes.set(g.id, []); }
   const used = x => all || shows(c.goal.get(x.goal_id), x.level);
   for (const t of state.targets || []) if (c.goal.has(t.goal_id) && used(t)) c.targets.get(t.goal_id).push(t);

@@ -6,8 +6,11 @@
   .panel>h2:first-child,.panel>.p-head:first-child{margin:0 0 14px;padding:0;min-height:0;background:none;color:var(--ink);border:0;border-radius:0}.panel>.p-head:first-child :is(.sub,.more,.readout){color:var(--muted)}
   .panel>h2:first-child::after,.screen::after,.screen::before{display:none}.screen{padding:24px 26px}
   .huge b,.stat b,.big,.pic-n b,.mini-num b{font-weight:300;letter-spacing:-.045em}.huge b{font-size:5.4rem}.huge span{font-weight:400}.pic-n b{font-size:2.7rem}.total .huge b{font-size:3.6rem}.st-bar :is(b,span),.ch b{font-weight:600}
-  .btn{border-radius:99px;font-weight:650;background:var(--panel)}.btn:is(:active,.big:active),.icon-btn:active{transform:none}.btn:hover{background:var(--track)}.btn.primary,.panel>.p-head:first-child .btn.primary{background:var(--ink);color:var(--panel)}.btn.primary:hover{background:color-mix(in oklab,var(--ink) 82%,var(--panel))}.btn.big{font-weight:700}.btn.quiet,.btn.quiet:hover{box-shadow:none}
-  .icon-btn{border-radius:99px;background:var(--panel)}.icon-btn:hover{background:var(--track)}
+  /* 누르는 것은 포인트 색이다. 가장 중요한 단추는 주황으로 채우고, 나머지는 옅은 주황, 곁다리 단추는 흰 바탕에 회색 테두리다. 검정은 지금 고른 것에만 쓴다. */
+  .btn{border-radius:99px;font-weight:650;background:color-mix(in oklab,var(--main) 20%,var(--panel))}.btn:is(:active,.big:active),.icon-btn:active{transform:none}.btn:hover{background:color-mix(in oklab,var(--main) 42%,var(--panel))}
+  .btn.primary,.panel>.p-head:first-child .btn.primary{background:var(--main);color:var(--on)}.btn.primary:hover{background:color-mix(in oklab,var(--main) 80%,var(--panel))}.btn.big{font-weight:700}
+  .btn.quiet{background:var(--panel);color:var(--ink);padding-inline:14px;box-shadow:0 0 0 1.5px var(--off)}.btn.quiet:hover{background:color-mix(in oklab,var(--main) 20%,var(--panel));box-shadow:var(--rim)}.btn.danger,.btn.danger:hover{color:var(--warn)}
+  .icon-btn{border-radius:99px;background:color-mix(in oklab,var(--main) 20%,var(--panel))}.icon-btn:hover{background:color-mix(in oklab,var(--main) 42%,var(--panel))}
   .chip,.option,.seg,.moods button,.node,input:not(.sr),textarea,select,.tick,.words,.measure,.lg-date,.bar>span,.led,.zone,.leds i,.pips i,.weeks i,.dots li::before{border-width:1.5px}
   .seg{border-radius:99px;background:var(--panel)}.seg :is(button,a){border-radius:99px}
   .seg :is([aria-pressed=true],[aria-current=page]),.daypick button[aria-pressed=true],.moods [aria-pressed=true],.option.on,.node.focus,.strip .sel,.nav-items a.on{background:var(--ink);color:var(--panel);box-shadow:none}
@@ -17,9 +20,10 @@
   .bar i{background:var(--g,var(--soft));border-right-width:1.5px}.led i{background:var(--g);border-top-width:1.5px}.bar>span{border-radius:99px}
   .card{padding-top:22px}.card::before{inset:22px 20px auto auto;width:14px;height:14px;border:1.5px solid var(--out);border-radius:50%}.card .card-top{padding-right:26px}
   .item::before{width:10px;border-right-width:1.5px}
+  .list.flat .item.is-done,.notes .week{border:1.5px solid var(--off);padding:14px 16px}.list.flat .is-done+.item:not(.is-done),.notes .week+li:not(.week){border-top:0}
   .dlg-head{background:none;color:var(--ink);border:0;padding:18px 18px 0 26px}dialog{border-radius:var(--r-l)}.dlg-body{padding-top:12px}
-  .list.flat .item,.status li,.mini li,.todo li,.wk-goals li,.yr-goals li,.tray-list li,.hr,.parts>li,.steps li,.logs li,.notes li,.pe,.track,.dates li,.s-row,.jot,.agenda,.d-sec,.dlg-body hr,.lg-row+.lg-row:not(:nth-child(2)),.board tbody tr,.board tfoot tr{border-top-style:solid;border-top-width:1px}
-  .status li:first-child,.mini li:first-child,.todo li:first-child,.wk-goals li:first-child,.yr-goals li:first-child,.tray-list li:first-child,.parts>li:first-child,.steps li:first-child,.logs li:first-child,.notes li:first-child,.dates li:first-child,.list.flat .item:first-child,.d-note .jot{border-top:0}
+  .list.flat .item:not(.is-done),.status li,.mini li,.todo li,.wk-goals li,.yr-goals li,.tray-list li,.hr,.parts>li,.steps li,.logs li,.notes li:not(.week),.pe,.track,.dates li,.s-row,.jot,.agenda,.d-sec,.dlg-body hr,.lg-row+.lg-row:not(:nth-child(2)),.board tbody tr,.board tfoot tr{border-top-style:solid;border-top-width:1px}
+  .status li:first-child,.mini li:first-child,.todo li:first-child,.wk-goals li:first-child,.yr-goals li:first-child,.tray-list li:first-child,.parts>li:first-child,.steps li:first-child,.logs li:first-child,.notes li:first-child:not(.week),.dates li:first-child,.list.flat .item:first-child:not(.is-done),.d-note .jot{border-top:0}
   #nav{border-right-width:1.5px}.brand{font-weight:700;letter-spacing:-.03em}.nav-items a{border-radius:99px}
   .hero .buddy,.deck .buddy,.score .buddy{display:none}.hero{grid-template-columns:minmax(0,1fr) minmax(200px,280px)}
   .buddy .b-drop{display:none}.buddy .b-case{fill:var(--panel)}.buddy .b-lamp{fill:var(--main)}
@@ -27,6 +31,6 @@
   #grip{background:var(--panel);color:var(--ink)}#grip b{font-weight:700}#grip button{color:var(--ink)}#grip button[aria-pressed=true]{background:var(--ink);color:var(--panel);box-shadow:none}
   .theme{border-radius:var(--r-l)}.theme[aria-pressed=true]{box-shadow:0 0 0 4px var(--out)}
 }
-:root .theme[data-palette=planner] .t-pic{background:var(--bg)}:root .theme[data-palette=planner] .t-win{box-shadow:none;border-width:1.5px}:root .theme[data-palette=planner] .t-win i{background:none;border:0;height:5px}:root .theme[data-palette=planner] .t-win em{background:var(--ink);border-radius:99px}
+:root .theme[data-palette=planner] .t-pic{background:var(--bg)}:root .theme[data-palette=planner] .t-win{box-shadow:none;border-width:1.5px}:root .theme[data-palette=planner] .t-win i{background:none;border:0;height:5px}:root .theme[data-palette=planner] .t-win em{background:var(--main);border-radius:99px}
 @media(max-width:800px){:root[data-palette=planner]{.screen{padding:18px 16px}.hero{grid-template-columns:minmax(0,1fr)}.huge b{font-size:4.2rem}#nav{border-top-width:1.5px}.nav-items a{border-radius:18px}}}
 :root[data-palette=planner] .dots .on::before{background:var(--ink)}:root[data-palette=planner] .dots .past::before{background:var(--main)}

@@ -1,3 +1,4 @@
+import { forget } from '../domain/took.js';
 import * as D from '../core/dates.js';
 import * as P from '../domain/plan.js';
 import * as G from '../domain/progress.js';
@@ -78,7 +79,7 @@ let ed = null; // 작은 창에서 고치는 중인 내용
 const btns = (act, more = '') => html`<p class="err" id="dlg-err" role="alert"></p><div class="row between">${more || html`<span></span>`}<button class="btn primary" data-primary data-act="${act}">저장하기</button></div>`;
 on({
   moreLogs() { showAll = true; go(location.hash.slice(1)); },
-  delLog(d) { const undo = commit([del('logs', d.id)]); toast('기록을 지웠습니다.', undo); },
+  delLog(d) { const undo = commit([del('logs', d.id), ...forget(ctxOf(), d.id)]); toast('기록을 지웠습니다.', undo); },
   finish(d) { const g = ctxOf().goal.get(d.id), undo = commit([put('goals', setStatus(g, 'done', D.today()))]); toast(`${g.title}: 이룬 목표로 옮겼습니다.`, undo); },
   follow(d) {
     const g = ctxOf().goal.get(d.id), cf = g.config, n = draftFor(g.title, d.form, D.today()); n.area = g.area; n.why = g.why;

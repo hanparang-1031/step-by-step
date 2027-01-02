@@ -8,10 +8,13 @@ import { on, toast, openDialog, closeDialog } from '../core/app.js';
 import { put, del, uid, cleanHelps, MAX_HELPS } from '../domain/build.js';
 import { parseNum, icon } from './parts.js';
 import { unitPick, unitOfPick } from './unit.js';
+import { forget } from '../domain/took.js';
 
 const now = () => new Date().toISOString();
 const find = id => ctxOf().state.actions.find(a => a.id === id);
-const logRow = (a, date, kind, level, amount, note = '', unit = '') => ({ id: `${date}_${a.id}`, goal_id: a.goal_id, action_id: a.id, date, kind, level, amount, note, created: now(), unit });
+// 이미 한 기록의 양만 고칠 때는 처음 체크한 때를 지킨다. 시간표의 자리가 이 시각을 따른다.
+const checked = (a, date, kind) => { const old = ctxOf().byAction.get(a.id)?.get(date); return old && old.kind === kind ? old.created : now(); };
+const logRow = (a, date, kind, level, amount, note = '', unit = '') => ({ id: `${date}_${a.id}`, goal_id: a.goal_id, action_id: a.id, date, kind, level, amount, note, created: checked(a, date, kind), unit });
 // 누적형은 목표의 단위를 따르므로 비워 둔다.
 const unitFor = (g, m) => (g.form === 'sum' ? '' : m.unit);
 const planFor = (a, date) => P.nextPlan(a, date);
@@ -35,7 +38,7 @@ const val = n => $(`#dialog [name=${n}]`)?.value;
 
 on({
   log: d => save(d.id, d.date, d.level || 'base'),
-  unlog(d) { const undo = commit([del('logs', `${d.date}_${d.id}`)]); toast('기록을 지웠습니다.', undo); },
+  unlog(d) { const undo = commit([del('logs', `${d.date}_${d.id}`), ...forget(ctxOf(), `${d.date}_${d.id}`)]); toast('기록을 지웠습니다.', undo); },
   skip(d) { const a = find(d.id), undo = commit([put('logs', logRow(a, d.date, 'skip', null, null))]); toast(`${a.title}: 이날은 쉬기로 했습니다.`, undo); },
   custom(d) {
     const c = ctxOf(), a = find(d.id), g = c.goal.get(a.goal_id), old = c.byAction.get(a.id).get(d.date), l = P.isSwap(old) ? null : old, m = P.amountFor(c, g, a, planFor(a, d.date), d.date);
