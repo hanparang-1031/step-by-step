@@ -22,7 +22,7 @@ Object.entries({ home, today, week, record, month, year, goals: list, goal: deta
 const NAV = [['home', '대시보드', 'home'], ['today', '오늘', 'today'], ['week', '시간표', 'week'], ['year', '한 해', 'year'], ['goals', '목표', 'goals']];
 setShell(view => {
   // 메뉴는 한 번만 그리고 고른 표시만 바꾼다. 다시 그리면 펴지던 움직임과 키보드 위치가 끊긴다.
-  const nav = $('#nav');
+  const nav = $('#nav'); document.documentElement.dataset.page = view.nav; // 화면마다 다른 바탕 색
   if (!nav.firstChild) nav.innerHTML = html`<a class="brand" href="#home" aria-label="Step By Step 대시보드">${buddy('ok', 68)}<span>Step By Step</span></a><div class="nav-items">${[...NAV, ['settings', '설정', 'gear']].map(([k, n, i]) => html`<a href="#${k}" data-nav="${k}" class="${k === 'settings' ? 'set' : ''}">${icon(i, 24)}<span>${n}</span></a>`)}</div>`;
   nav.querySelectorAll('[data-nav]').forEach(a => { const now = a.dataset.nav === view.nav; a.classList.toggle('on', now); if (now) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   $('#demo').innerHTML = store.demo ? html`<div class="demo-bar"><span>예시 화면입니다. 여기에서 누른 목표와 기록은 저장되지 않습니다. 설정은 저장됩니다.</span><button class="btn tiny" data-act="leaveDemo">내 목표로 돌아가기</button></div>` : '';

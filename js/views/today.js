@@ -5,7 +5,8 @@ import * as G from '../domain/progress.js';
 import { html } from '../core/html.js';
 import { ctxOf, setting, commit } from '../core/store.js';
 import { on, onInput, lazy, go, render, toast } from '../core/app.js';
-import { leds, buddy, icon, tone, empty } from '../ui/parts.js';
+import { buddy, icon, tone, empty } from '../ui/parts.js';
+import { segs } from '../ui/hue.js';
 import { put, del, setStatus } from '../domain/build.js';
 import { dayPlan } from '../domain/day.js';
 import { MOODS } from '../domain/notes.js';
@@ -38,7 +39,7 @@ export const view = {
     const needReview = d === t && (D.dow(t) >= 5 || D.dow(t) <= 1) && !c.state.reviews.some(r => r.week === lastWs) && c.state.goals.some(g => g.start < D.add(lastWs, 5) && (!P.isActive(g) || G.weekly(c, g, lastWs)));
     const all = score.total > 0 && score.done === score.total, show = opened || (!todo.length && !did.length);
     const msg = future ? `예정된 일이 ${todo.length}개 있습니다` : all ? '정한 일을 모두 마쳤습니다' : score.total ? score.done ? `${score.total - score.done}개 남았습니다` : `할 일이 ${score.total}개 있습니다` : '정해진 일이 없는 날입니다';
-    return html`<header class="hero screen" data-title="${d === t ? '오늘' : '하루 보기'}">${buddy(future || !score.total ? 'ok' : all ? 'joy' : score.done ? 'ok' : 'nap', 104)}<div class="hero-text"><p class="readout">${d.slice(0, 4)}년 ${y}일째 <span>/ ${len}</span></p><h1>${d === t ? '오늘, ' : ''}${D.fmtDow(d)}</h1><p class="hero-msg" aria-live="polite">${msg}</p>${d !== t && html`<button class="btn" data-act="go" data-to="today">오늘로 돌아가기</button>`}</div><div class="hero-num"><p class="huge"><b>${score.done}</b><span>/ ${score.total}</span></p>${leds(score.done, score.total)}</div></header>${strip(d, 'today')}
+    return html`<header class="hero screen" data-title="${d === t ? '오늘' : '하루 보기'}">${buddy(future || !score.total ? 'ok' : all ? 'joy' : score.done ? 'ok' : 'nap', 104)}<div class="hero-text"><p class="readout">${d.slice(0, 4)}년 ${y}일째 <span>/ ${len}</span></p><h1>${d === t ? '오늘, ' : ''}${D.fmtDow(d)}</h1><p class="hero-msg" aria-live="polite">${msg}</p>${d !== t && html`<button class="btn" data-act="go" data-to="today">오늘로 돌아가기</button>`}</div><div class="hero-num"><p class="huge"><b>${score.done}</b><span>/ ${score.total}</span></p>${segs(c, score)}</div></header>${strip(d, 'today')}
     ${back.map(g => html`<div class="notice" ${tone(g)}><p><b>${g.title}</b> 쉬기로 한 기간이 끝났습니다. 다시 시작할까요?</p><div class="row"><button class="btn" data-act="wake" data-id="${g.id}">다시 시작하기</button><button class="btn quiet" data-act="restMore" data-id="${g.id}">2주 더 쉬기</button></div></div>`)}
     ${needReview && html`<div class="notice"><p><b>한 주를 돌아볼 때입니다.</b> 목표마다 짧게 적으면 다음 주 계획이 맞춰집니다.</p><button class="btn" data-act="go" data-to="review/${lastWs}">돌아보기</button></div>`}
     ${!goals.length && !needReview ? empty('이날 진행하는 목표가 없습니다', '기다리는 목표를 시작하거나 새 목표를 만들어 보세요.', html`<div class="row center"><button class="btn primary" data-act="go" data-to="new">새 목표 만들기</button><button class="btn" data-act="go" data-to="goals">목표 보기</button></div>`) : ''}

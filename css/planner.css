@@ -1,36 +1,67 @@
 /* 화면 스타일 '플래너'. 모양만 다르고 구조는 뉴트로와 같다. 설정에서 뉴트로를 고르면 이 파일은 아무 일도 하지 않는다.
-   벽지와 그림자와 색 제목 줄을 없애고, 가는 선과 큰 숫자를 쓰고, 고른 것과 중요한 단추는 검은 알약으로 보인다. */
+   벽지와 그림자와 색 제목 줄을 없애고, 가는 선과 큰 숫자를 쓰고, 화면마다 정한 색(--pg)과 목표의 색(--g)으로 칠한다. */
 :root[data-palette=planner]{
   body{background:var(--bg)}
   h1{font-weight:700;letter-spacing:-.02em}h2{font-weight:700}
   .panel>h2:first-child,.panel>.p-head:first-child{margin:0 0 14px;padding:0;min-height:0;background:none;color:var(--ink);border:0;border-radius:0}.panel>.p-head:first-child :is(.sub,.more,.readout){color:var(--muted)}
   .panel>h2:first-child::after,.screen::after,.screen::before{display:none}.screen{padding:24px 26px}
   .huge b,.stat b,.big,.pic-n b,.mini-num b{font-weight:300;letter-spacing:-.045em}.huge b{font-size:5.4rem}.huge span{font-weight:400}.pic-n b{font-size:2.7rem}.total .huge b{font-size:3.6rem}.st-bar :is(b,span),.ch b{font-weight:600}
-  /* 누르는 것은 포인트 색이다. 가장 중요한 단추는 주황으로 채우고, 나머지는 옅은 주황, 곁다리 단추는 흰 바탕에 회색 테두리다. 검정은 지금 고른 것에만 쓴다. */
+  /* 누르는 것은 포인트 색이다. 가장 중요한 단추는 분홍으로 채우고, 나머지는 옅은 분홍, 곁다리 단추는 흰 바탕에 회색 테두리다. 지금 고른 것은 화면의 색으로 채운다. */
   .btn{border-radius:99px;font-weight:650;background:color-mix(in oklab,var(--main) 20%,var(--panel))}.btn:is(:active,.big:active),.icon-btn:active{transform:none}.btn:hover{background:color-mix(in oklab,var(--main) 42%,var(--panel))}
   .btn.primary,.panel>.p-head:first-child .btn.primary{background:var(--main);color:var(--on)}.btn.primary:hover{background:color-mix(in oklab,var(--main) 80%,var(--panel))}.btn.big{font-weight:700}
   .btn.quiet{background:var(--panel);color:var(--ink);padding-inline:14px;box-shadow:0 0 0 1.5px var(--off)}.btn.quiet:hover{background:color-mix(in oklab,var(--main) 20%,var(--panel));box-shadow:var(--rim)}.btn.danger,.btn.danger:hover{color:var(--warn)}
   .icon-btn{border-radius:99px;background:color-mix(in oklab,var(--main) 20%,var(--panel))}.icon-btn:hover{background:color-mix(in oklab,var(--main) 42%,var(--panel))}
   .chip,.option,.seg,.moods button,.node,input:not(.sr),textarea,select,.tick,.words,.measure,.lg-date,.bar>span,.led,.zone,.leds i,.pips i,.weeks i,.dots li::before{border-width:1.5px}
   .seg{border-radius:99px;background:var(--panel)}.seg :is(button,a){border-radius:99px}
-  .seg :is([aria-pressed=true],[aria-current=page]),.daypick button[aria-pressed=true],.moods [aria-pressed=true],.option.on,.node.focus,.strip .sel,.nav-items a.on{background:var(--ink);color:var(--panel);box-shadow:none}
-  .option.on span,.node.focus :is(em,small,strong i),.seg [aria-pressed=true] em{color:inherit}.node.focus .bar>span{background:var(--panel)}.moods [aria-pressed=true] .buddy{--ink:var(--panel);--out:var(--panel);--raise:transparent}
+  .seg :is([aria-pressed=true],[aria-current=page]),.daypick button[aria-pressed=true],.moods [aria-pressed=true],.option.on,.node.focus,.strip .sel,.nav-items a.on{background:var(--pg);color:var(--on);box-shadow:var(--rim)}
+  .option.on span,.node.focus :is(em,small,strong i),.seg [aria-pressed=true] em{color:inherit}.node.focus .bar>span{background:var(--paper)}.moods [aria-pressed=true] .buddy{--ink:var(--on);--out:var(--on);--raise:transparent}
   .strip .sel small{color:inherit}.strip a{box-shadow:none;border:1.5px solid var(--line)}.strip a.sel{border-color:var(--ink)}
-  .node.on,.toast{box-shadow:var(--rim)}.node.on.focus{box-shadow:none}
+  .node.on,.toast{box-shadow:var(--rim)}
   .bar i{background:var(--g,var(--soft));border-right-width:1.5px}.led i{background:var(--g);border-top-width:1.5px}.bar>span{border-radius:99px}
   .card{padding-top:22px}.card::before{inset:22px 20px auto auto;width:14px;height:14px;border:1.5px solid var(--out);border-radius:50%}.card .card-top{padding-right:26px}
   .item::before{width:10px;border-right-width:1.5px}
-  .list.flat .item.is-done,.notes .week{border:1.5px solid var(--off);padding:14px 16px}.list.flat .is-done+.item:not(.is-done),.notes .week+li:not(.week){border-top:0}
-  .dlg-head{background:none;color:var(--ink);border:0;padding:18px 18px 0 26px}dialog{border-radius:var(--r-l)}.dlg-body{padding-top:12px}
-  .list.flat .item:not(.is-done),.status li,.mini li,.todo li,.wk-goals li,.yr-goals li,.tray-list li,.hr,.parts>li,.steps li,.logs li,.notes li:not(.week),.pe,.track,.dates li,.s-row,.jot,.agenda,.d-sec,.dlg-body hr,.lg-row+.lg-row:not(:nth-child(2)),.board tbody tr,.board tfoot tr{border-top-style:solid;border-top-width:1px}
-  .status li:first-child,.mini li:first-child,.todo li:first-child,.wk-goals li:first-child,.yr-goals li:first-child,.tray-list li:first-child,.parts>li:first-child,.steps li:first-child,.logs li:first-child,.notes li:first-child:not(.week),.dates li:first-child,.list.flat .item:first-child:not(.is-done),.d-note .jot{border-top:0}
+  .list.flat .item.is-done,.notes .week{border:1.5px solid var(--off);padding:14px 16px}.list.flat .is-done+.item:not(.is-done,[data-rank]),.notes .week+li:not(.week){border-top:0}
+  .dlg-head{background:var(--pg);color:var(--on);padding:10px 14px 10px 26px}.dlg-head .icon-btn{background:var(--paper);color:var(--on)}dialog{border-radius:var(--r-l)}.dlg-body{padding-top:20px}
+  .list.flat .item:not(.is-done,[data-rank]),.status li,.mini li,.todo li,.wk-goals li,.yr-goals li,.tray-list li,.hr,.parts>li,.steps li,.logs li,.notes li:not(.week),.pe,.track,.dates li,.s-row,.jot,.agenda,.d-sec,.dlg-body hr,.lg-row+.lg-row:not(:nth-child(2)),.board tbody tr,.board tfoot tr{border-top-style:solid;border-top-width:1px}
+  .status li:first-child,.mini li:first-child,.todo li:first-child,.wk-goals li:first-child,.yr-goals li:first-child,.tray-list li:first-child,.parts>li:first-child,.steps li:first-child,.logs li:first-child,.notes li:first-child:not(.week),.dates li:first-child,.list.flat .item:first-child:not(.is-done,[data-rank]),.d-note .jot{border-top:0}
   #nav{border-right-width:1.5px}.brand{font-weight:700;letter-spacing:-.03em}.nav-items a{border-radius:99px}
   .hero .buddy,.deck .buddy,.score .buddy{display:none}.hero{grid-template-columns:minmax(0,1fr) minmax(200px,280px)}
   .buddy .b-drop{display:none}.buddy .b-case{fill:var(--panel)}.buddy .b-lamp{fill:var(--main)}
-  .tt-head .sel:not(.now){background:var(--track)}.board .now-head,.lg-days .now{background:var(--ink);color:var(--panel)}
-  #grip{background:var(--panel);color:var(--ink)}#grip b{font-weight:700}#grip button{color:var(--ink)}#grip button[aria-pressed=true]{background:var(--ink);color:var(--panel);box-shadow:none}
+  .tt-head .sel:not(.now){background:var(--track)}:is(.tt-head,.board,.lg-days) :is(.now,.now-head),.m-day.now em{background:var(--pg);color:var(--on)}.tt-head .now{box-shadow:var(--rim)}
+  #grip{background:var(--main);color:var(--on)}#grip b{font-weight:700}#grip button[aria-pressed=true]{background:var(--paper);box-shadow:none}
   .theme{border-radius:var(--r-l)}.theme[aria-pressed=true]{box-shadow:0 0 0 4px var(--out)}
 }
 :root .theme[data-palette=planner] .t-pic{background:var(--bg)}:root .theme[data-palette=planner] .t-win{box-shadow:none;border-width:1.5px}:root .theme[data-palette=planner] .t-win i{background:none;border:0;height:5px}:root .theme[data-palette=planner] .t-win em{background:var(--main);border-radius:99px}
 @media(max-width:800px){:root[data-palette=planner]{.screen{padding:18px 16px}.hero{grid-template-columns:minmax(0,1fr)}.huge b{font-size:4.2rem}#nav{border-top-width:1.5px}.nav-items a{border-radius:18px}}}
-:root[data-palette=planner] .dots .on::before{background:var(--ink)}:root[data-palette=planner] .dots .past::before{background:var(--main)}
+:root[data-palette=planner] .dots .on::before{background:var(--main)}:root[data-palette=planner] .dots .past::before{background:var(--pg)}
+
+/* 색을 칠하는 자리 */
+:root[data-palette=planner]{
+  [data-rank]:not([data-rank=rest]){--g:var(--h)}
+  /* 단색 카드: 안의 글자와 선은 모두 짙은 색이고, 빈 막대와 입력 칸은 흰색이다. 어두운 화면에서도 같다. */
+  .hero,.g-head,.rv-sum,.cta,.preview,.card[data-rank=focus],.head:not(:has(+.desk)){--ink:var(--on);--muted:var(--on);--out:var(--on);--warn:var(--on);--raise:var(--paper);--panel:var(--paper);--track:color-mix(in oklab,var(--on) 12%,var(--paper));--off:color-mix(in oklab,var(--on) 40%,var(--paper));background:var(--pg);color:var(--on)}
+  .head:not(:has(+.desk)){border-radius:var(--r-l);box-shadow:var(--box);padding:18px 24px}.head:not(:has(+.desk)) .icon-btn{background:var(--paper)}
+  .hero,.card[data-rank=focus]{--g:var(--on)}.hero .segs i{height:20px}.hero .segs i:not(.on){background:var(--paper)}
+  .g-head[data-rank],.card[data-rank=focus]{background:var(--h);--g:var(--on)}.card[data-rank=focus]::before{display:none}.card[data-rank=focus]:hover{background:color-mix(in oklab,var(--h) 84%,var(--paper))}
+  .card:is([data-rank=keep]){background:color-mix(in oklab,var(--h) 20%,var(--panel))}.card:is([data-rank=keep]):hover{background:color-mix(in oklab,var(--h) 23%,var(--panel))}
+  .cta,.rv-sum{background:var(--h4)}[data-page=goals] .preview{background:var(--h4)}
+  .detail{--pg:var(--h);--tint:color-mix(in oklab,var(--h) 16%,var(--panel));--desk:color-mix(in oklab,var(--h) 10%,var(--panel));--fin:color-mix(in oklab,var(--h) 12%,var(--panel))}
+  /* 할 일은 진하게, 한 일은 옅게. 시간표와 같은 규칙이다. */
+  .day-card{background:color-mix(in oklab,var(--g) 21%,var(--panel))}.day-card:hover{background:color-mix(in oklab,var(--g) 23%,var(--panel))}
+  .day-card.is-done,.day-card.is-done:hover{background:color-mix(in oklab,var(--g) 9%,var(--panel))}.day-card.is-skip,.day-card.is-skip:hover{background:var(--track)}
+  .is-done>.tick,.agenda .on>.tick,.d-parts .done>.tick{background:var(--g)}.is-skip>.tick{background:var(--raise)}
+  .block h2 .n{background:var(--pg);color:var(--on)}
+  .strip .some{background:color-mix(in oklab,var(--pg) 14%,var(--panel))}.strip .full{background:color-mix(in oklab,var(--pg) 32%,var(--panel))}.strip a.sel{background:var(--pg)}
+  .notice{background:color-mix(in oklab,var(--h4) var(--dose),var(--panel))}.d-cue{background:var(--tint)}.fold{background:color-mix(in oklab,var(--h2) 10%,var(--panel))}
+  .moods button:nth-child(1){background:color-mix(in oklab,var(--h3) 30%,var(--panel))}.moods button:nth-child(2){background:color-mix(in oklab,var(--h4) 34%,var(--panel))}.moods button:nth-child(3){background:color-mix(in oklab,var(--h2) 28%,var(--panel))}
+  .moods [aria-pressed=true]:nth-child(1){background:var(--h3)}.moods [aria-pressed=true]:nth-child(2){background:var(--h4)}.moods [aria-pressed=true]:nth-child(3){background:var(--h2)}
+  /* 목표가 정해진 줄: 목표의 색을 옅게 깐다 */
+  .list.flat .item[data-rank]{background:color-mix(in oklab,var(--g) 20%,var(--panel));border:1.5px solid var(--out);border-radius:var(--r-m);padding:12px 16px;margin:8px 0}
+  .list.flat .item.is-done[data-rank]{background:color-mix(in oklab,var(--g) 8%,var(--panel));border-color:var(--off)}
+  .tray{background:var(--tint)}.rv>.p-head h3{background:var(--g);color:var(--on);border-radius:99px;padding:3px 14px;box-shadow:var(--rim)}
+  :is(.board tbody th b,.track>a,.dates div b)::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--out);background:var(--g);margin-right:8px;vertical-align:-1px}
+  .tbar i{background:var(--pg)}.felt{background:var(--tint)}
+  :is(.chip,.option:not(.on)):nth-child(5n+1){background:color-mix(in oklab,var(--h1) 22%,var(--panel))}:is(.chip,.option:not(.on)):nth-child(5n+2){background:color-mix(in oklab,var(--h2) 22%,var(--panel))}:is(.chip,.option:not(.on)):nth-child(5n+3){background:color-mix(in oklab,var(--h3) 22%,var(--panel))}:is(.chip,.option:not(.on)):nth-child(5n+4){background:color-mix(in oklab,var(--h4) 26%,var(--panel))}:is(.chip,.option:not(.on)):nth-child(5n){background:color-mix(in oklab,var(--h5) 22%,var(--panel))}
+  :is(.chip,.option:not(.on)):hover{box-shadow:0 0 0 2px var(--out)}
+  kbd{background:var(--tint)}
+}

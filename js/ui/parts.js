@@ -1,4 +1,5 @@
 // 여러 화면이 함께 쓰는 그림과 조각
+import { hue } from './hue.js';
 import { html, raw } from '../core/html.js';
 import { FORMS } from '../domain/forms.js';
 
@@ -18,7 +19,8 @@ const I = {
 };
 export const icon = (n, size = 22) => raw(`<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`);
 // 목표의 순위. 집중 목표만 강조색을 받고 나머지는 차분한 색이 된다.
-export const tone = g => raw(`data-rank="${g.status === 'focus' ? 'focus' : g.status === 'keep' ? 'keep' : 'rest'}"`);
+// 목표의 순위와 색. 뉴트로는 순위로, 플래너는 목표의 색으로 칠한다.
+export const tone = g => raw(`data-rank="${g.status === 'focus' ? 'focus' : g.status === 'keep' ? 'keep' : 'rest'}" ${hue(g)}`);
 export const formTag = g => html`<span class="tag">${icon(g.form, 15)}${FORMS[g.form].name}</span>`;
 // 불빛 칸 막대. want를 주면 오늘까지 와 있을 자리에 선을 긋는다.
 export const bar = (v, label, want = null) => html`<div class="bar" role="img" aria-label="${label}"><span><i style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></i></span>${want != null && html`<u style="left:${Math.round(Math.min(1, want) * 100)}%"></u>`}</div>`;
