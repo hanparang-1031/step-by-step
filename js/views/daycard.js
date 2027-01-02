@@ -11,8 +11,9 @@ import { entryOf } from '../domain/day.js';
 import { jot } from '../ui/note.js';
 import { put, uid } from '../domain/build.js';
 import { parentFor } from './board.js';
+import '../ui/slot.js';
 
-const amt = (v, u) => (v ? `${P.num(v)}${u}` : ''), cueOf = a => [a.time, a.cue].filter(Boolean).join(' · ');
+const amt = (v, u) => (v ? `${P.num(v)}${u}` : ''), cueOf = (a, d) => [P.timeOn(ctxOf(), a, d), a.cue].filter(Boolean).join(' · ');
 const titleOf = e => ({ act: () => e.item.action.title, part: () => e.part.title, step: () => e.step.title, promise: () => '이번 주에 지킬 약속 정하기', limit: () => e.goal.title, check: () => `${e.goal.title}: 수치 확인` }[e.kind]());
 const doneText = i => (i.log.kind === 'skip' ? '쉬기로 함' : P.isSwap(i.log) ? `대신 ${P.swapText(i.log)}` : `${amt(i.log.amount, i.log.unit || i.amount.unit)} 했어요`.trim());
 const countOf = i => (i.span ? `${P.CYCLE[i.span.every]} ${i.done}/${i.target}${i.span.left ? `, ${D.fmt(i.span.x.end)}까지` : ''}` : i.target > 1 ? `이번 주 ${i.done}/${i.target}` : '');
@@ -26,7 +27,7 @@ function tick(e, d, off) {
 const quick = (e, d) => (e.kind === 'limit' ? html`<button class="btn tiny" data-act="slip" data-goal="${e.id}" data-date="${d}">한 번 했어요</button>` : e.kind === 'check' ? html`<button class="btn tiny" data-act="measure" data-goal="${e.id}" data-date="${d}">수치 적기</button>` : e.kind === 'promise' ? html`<button class="btn tiny" data-act="promise" data-goal="${e.id}">정하기</button>` : '');
 function metaOf(e, d) {
   if (e.kind === 'act') {
-    return [cueOf(e.item.action), countOf(e.item)];
+    return [cueOf(e.item.action, d), countOf(e.item)];
   }
   if (e.kind === 'step') return [e.done ? '단계' : e.step.due ? `${D.fmt(e.step.due)}까지${e.step.due < D.today() ? '. 날짜가 지났습니다' : ''}` : '다음 단계'];
   if (e.kind === 'part') return [e.late ? `${X.at(e.goal, e.part.level, e.part.start).name}에 남은 목표` : '중간 목표'];
@@ -66,7 +67,7 @@ function body() {
   const c = ctxOf(), { kind, id, date: d } = open, e = entryOf(c, d, D.today(), kind, id); if (!e) return null;
   const g = e.goal, i = e.item, cf = g.config, live = d <= D.today();
   return html`<p class="d-goal">${formTag(g)}<b>${g.title}</b></p>
-  ${i ? html`<div class="d-cue"><p>${cueOf(i.action) || html`<span class="muted">시작할 때를 아직 정하지 않았습니다</span>`}${countOf(i) && html`<small>${countOf(i)}</small>`}</p><button class="btn tiny" data-act="editAction" data-goal="${g.id}" data-id="${id}">문구와 시각 고치기</button></div>${actButtons(i, d)}${i.log ? html`<div class="d-note"><h3>${i.log.kind === 'skip' ? '왜 못 했나요?' : '어땠나요?'}</h3>${jot(i.action, g, d, i.log)}</div>` : html`${i.action.helps.length ? html`<p class="ifthen">못 하는 날에는 대신 <b>${i.action.helps.map(P.helpText).join(', ')}</b></p>` : ''}${cf.obWhen && cf.obThen ? html`<p class="ifthen"><b>${cf.obWhen}</b> 그럴 때는 <b>${cf.obThen}</b></p>` : ''}${i.amount.auto && i.amount.base ? html`<p class="hint">남은 양을 남은 횟수로 나눈 오늘 몫입니다.</p>` : ''}`}` : ''}
+  ${i ? html`<div class="d-cue"><p>${cueOf(i.action, d) || html`<span class="muted">시작할 때를 아직 정하지 않았습니다</span>`}${countOf(i) && html`<small>${countOf(i)}</small>`}</p><span class="row"><button class="btn tiny" data-act="slotEdit" data-id="${id}" data-date="${D.max(d, D.today())}">시간 바꾸기</button><button class="btn quiet tiny" data-act="editAction" data-goal="${g.id}" data-id="${id}">문구 고치기</button></span></div>${actButtons(i, d)}${i.log ? html`<div class="d-note"><h3>${i.log.kind === 'skip' ? '왜 못 했나요?' : '어땠나요?'}</h3>${jot(i.action, g, d, i.log)}</div>` : html`${i.action.helps.length ? html`<p class="ifthen">못 하는 날에는 대신 <b>${i.action.helps.map(P.helpText).join(', ')}</b></p>` : ''}${cf.obWhen && cf.obThen ? html`<p class="ifthen"><b>${cf.obWhen}</b> 그럴 때는 <b>${cf.obThen}</b></p>` : ''}${i.amount.auto && i.amount.base ? html`<p class="hint">남은 양을 남은 횟수로 나눈 오늘 몫입니다.</p>` : ''}`}` : ''}
   ${(kind === 'part' || kind === 'step') && live ? html`<div class="acts">${e.done ? html`<span class="stamp">${icon('check', 20)}마쳤어요</span>` : ''}<button class="btn ${e.done ? 'quiet' : 'primary'}" data-act="${kind}Done" data-id="${id}" data-date="${d}" data-key="d${kind}">${e.done ? '마침 취소' : html`${icon('check', 20)}마쳤어요`}</button>${e.late ? html`<button class="btn quiet" data-act="partMove" data-id="${id}">${X.NOW_NAME[e.part.level]}로 옮기기</button>` : ''}</div>` : ''}
   ${kind === 'limit' ? html`<div class="d-cue"><p>${slipText(e, d)}${cf.instead ? html`<small>생각나면 대신: ${cf.instead}</small>` : ''}</p></div><div class="acts"><button class="btn" data-act="slip" data-goal="${g.id}" data-date="${d}" data-key="dslip">한 번 했어요</button></div>` : ''}
   ${kind === 'check' || (i && live && G.checkDue(c, g, d)) ? html`<div class="d-cue"><p>수치를 확인할 때입니다<small>${metaOf({ kind: 'check', goal: g }, d)}</small></p><button class="btn ${kind === 'check' ? 'primary' : ''}" data-act="measure" data-goal="${g.id}" data-date="${d}">수치 적기</button></div>` : ''}

@@ -6,8 +6,8 @@
  "scope": "./",
  "id": "./",
  "display": "standalone",
- "background_color": "#fff0ea",
- "theme_color": "#ff9fb0",
+ "background_color": "#eef0f2",
+ "theme_color": "#eef0f2",
  "description": "목표를 하루까지 나누고 기록하는 앱",
  "icons": [
   {

@@ -43,6 +43,9 @@ export function sample(today) {
   const next = parentOf(book, at(book, 'month', ago(60))); run([put('targets', { id: 'tq', goal_id: book.id, level: 'quarter', start: next.start, amount: 7 })]);
   const first = s.steps.find(x => x.goal_id === fam.id), titles = ['먼저 안부 전화하기', '옛날 사진 함께 보기', '주말에 함께 점심 먹기'];
   s.steps = s.steps.filter(x => x !== first).concat(titles.map((title, i) => ({ ...first, id: `p${i}`, title, sort: i, due: i < 2 ? D.add(start, 7 + i * 30) : D.add(today, 5), done_on: i < 2 ? D.add(start, 5 + i * 30) : null })));
+  // 시간표 예시: 책과 시험 공부는 요일마다 시각을 정했고, 가계부 정리는 아직 정하지 않았다.
+  const slot = (g, week) => run([put('settings', { id: `slot-${s.actions.find(x => x.goal_id === g.id).id}`, value: { week, once: {} } })]); slot(book, { 0: '22:00', 1: '22:00', 2: '22:30', 3: '22:00', 4: '21:30' }); slot(cert, { 1: '19:30', 3: '19:30', 5: '10:00' });
+  run([put('settings', { id: 'hours', value: { free: [{ days: [0, 1, 2, 3, 4], from: '19:00', to: '23:00' }, { days: [5, 6], from: '09:00', to: '18:00' }], keep: [] } })]);
   // 노트 예시
   const say = (g, back, body) => { const a = s.actions.find(x => x.goal_id === g.id), l = s.logs.filter(x => x.action_id === a.id && x.date < today).sort((x, y) => (x.date < y.date ? 1 : -1))[back]; if (l) run([put('notes', { id: l.id, goal_id: g.id, action_id: a.id, kind: 'day', date: l.date, body, created: l.date })]); };
   book.config.ask = '기억에 남은 문장은?';

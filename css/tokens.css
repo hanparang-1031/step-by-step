@@ -15,6 +15,8 @@
 [data-palette=video]{--wall:#e9ecf0;--paper:#ffffff;--pen:#1f2430;--main:#ff86b8;--frame:#4fc0c6;--soft:#ffc14d;--pop:#c5e96b;--nh:255}
 [data-palette=mint]{--wall:#c9ebdc;--paper:#fffaf0;--pen:#3a2520;--main:#f4977a;--frame:#8bd6b9;--soft:#cfa98b;--pop:#ffe28a;--nh:45}
 [data-palette=jelly]{--wall:#ddd3fa;--paper:#fcf9ff;--pen:#2c2350;--main:#b291ff;--frame:#ffa3d2;--soft:#86d4ea;--pop:#fff07c;--nh:290}
+/* 플래너: 흰 종이에 가는 선, 선명한 다섯 색. 뉴트로와 모양이 다른 곳은 planner.css에 있다. */
+[data-palette=planner]{--wall:#eef0f2;--paper:#ffffff;--pen:#0d0e10;--main:#ff7d1a;--frame:#f4f5f6;--soft:#8fbcff;--pop:#ffd9ec;--nh:264}
 
 /* 2. 역할: 화면은 이 이름과 main, frame, soft, pop만 쓴다. */
 :root{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -33,6 +35,13 @@
   --some:color-mix(in oklab,var(--main) 35%,var(--panel));--most:color-mix(in oklab,var(--main) 68%,var(--panel));--tint:color-mix(in oklab,var(--pop) var(--dose),var(--panel));--desk:color-mix(in oklab,var(--frame) var(--dose),var(--panel));--off:color-mix(in oklab,var(--ink) 26%,var(--panel));--fin:color-mix(in oklab,var(--soft) var(--dose),var(--panel));--grid:color-mix(in oklab,var(--ink) 7%,var(--bg));
   --box:0 0 0 var(--w) var(--out),4px 5px 0 var(--w) var(--drop);--key:0 0 0 2px var(--out),2px 4px 0 2px var(--drop);--rim:0 0 0 2px var(--out);
 }
+[data-palette=planner]{--w:1.5px;--r-s:12px;--r-m:16px;--r-l:24px;--title:Pretendard,"Malgun Gothic",sans-serif;--tint:color-mix(in oklab,var(--ink) 5%,var(--panel));--desk:color-mix(in oklab,var(--ink) 4%,var(--panel));--fin:color-mix(in oklab,var(--ink) 6%,var(--panel));--box:0 0 0 var(--w) var(--out);--key:0 0 0 var(--w) var(--out);--rim:0 0 0 var(--w) var(--out)}
+[data-theme=dark][data-palette=planner],[data-theme=dark] [data-palette=planner]{--bg:#131416;--panel:#1d1f22;--raise:#292c30;--drop:#08090a}
 
 /* 3. 목표의 순위: 색은 어느 목표인지가 아니라 얼마나 중요한지를 말한다. */
 [data-rank=focus]{--g:var(--main)}[data-rank=keep]{--g:var(--soft)}[data-rank=rest]{--g:var(--off)}
+
+/* 4. 목표를 알아보는 색: 시간표, 달력, 횟수 동그라미, 기록 그림에서만 쓴다. 글자는 늘 --on으로 적는다. */
+:root,[data-palette]{--h1:var(--main);--h2:var(--soft);--h3:var(--pop);--h4:var(--frame);--h5:color-mix(in oklab,var(--soft) 50%,var(--pop))}
+[data-palette=planner]{--h1:#ff7ab8;--h2:#5c9dff;--h3:#2fe37a;--h4:#f4e333;--h5:#ff8b33}
+[data-hue="1"]{--h:var(--h1)}[data-hue="2"]{--h:var(--h2)}[data-hue="3"]{--h:var(--h3)}[data-hue="4"]{--h:var(--h4)}[data-hue="5"]{--h:var(--h5)}

@@ -6,7 +6,8 @@ import { isTime, toMinutes } from './units.js';
 // 기록을 목표별, 행동별로 찾기 쉽게 정리한다. 목표에서 쓰지 않는 기간에 적어 둔 몫과 중간 목표는 빼 두고, 지우지는 않는다.
 // all을 주면 빼지 않고 모두 담는다.
 export function index(state, all = false) {
-  const c = { state, goal: new Map(), actions: new Map(), steps: new Map(), logs: new Map(), byAction: new Map(), targets: new Map(), parts: new Map(), allParts: new Map(), notes: new Map(), note: new Map() };
+  const c = { state, goal: new Map(), actions: new Map(), steps: new Map(), logs: new Map(), byAction: new Map(), targets: new Map(), parts: new Map(), allParts: new Map(), notes: new Map(), note: new Map(), slots: new Map() };
+  for (const x of state.settings || []) if (x.id.startsWith('slot-') && x.value) c.slots.set(x.id.slice(5), x.value);
   for (const g of state.goals) { c.goal.set(g.id, g); c.actions.set(g.id, []); c.steps.set(g.id, []); c.logs.set(g.id, []); c.targets.set(g.id, []); c.parts.set(g.id, []); c.allParts.set(g.id, []); c.notes.set(g.id, []); }
   const used = x => all || shows(c.goal.get(x.goal_id), x.level);
   for (const t of state.targets || []) if (c.goal.has(t.goal_id) && used(t)) c.targets.get(t.goal_id).push(t);
@@ -83,6 +84,12 @@ export function fixedOn(a, g, d) {
   return p.repeat === 'month' ? d === monthDate(p, d) : p.days.includes(D.dow(d));
 }
 
+/* 하루 중 언제 할지. 그날만 바꾼 시각, 요일마다 정한 시각, 행동에 정한 시각 순으로 따른다. 자세한 규칙은 slots.js에 있다. */
+export const slotId = id => `slot-${id}`;
+export function timeOn(c, a, d) { const s = c.slots.get(a.id); return s?.once && d in s.once ? s.once[d] : s?.week?.[D.dow(d)] || a.time || null; }
+// 되는 날에 하는 행동을 그날 하기로 자리를 정했는지
+export function placedOn(c, a, p, d) { const s = c.slots.get(a.id); if (!s || !(isFlex(p) || isSpan(p))) return false; return s.once && d in s.once ? !!s.once[d] : isFlex(p) && !!s.week?.[D.dow(d)]; }
+
 // 한 주에 해야 하는 횟수. 주 중간에 시작하거나 쉬는 날이 있으면 그만큼 줄인다.
 export function weekTarget(a, g, ws) {
   let fixed = 0, flex = 0;
@@ -118,14 +125,14 @@ export function dayItems(c, d) {
       if (!a.active || !p) continue;
       const log = c.byAction.get(a.id).get(d) || null, span = spanOf(c, a, g, d, p), target = span ? span.target : weekTarget(a, g, ws), done = span ? span.done : weekDone(c, a, ws);
       let kind = null;
-      if (span) { if (span.left) kind = span.left >= span.days ? 'due' : 'open'; }
+      if (span) { if (span.left) kind = span.left >= span.days || placedOn(c, a, p, d) ? 'due' : 'open'; }
       else if (p.repeat === 'month') {
         const m = monthDate(p, d);
         if (d === m) kind = 'due';
         else if (d > m && inGoal(g, m) && planAt(a, m) && !count(c, a, D.monthStart(d), D.add(d, -1)) && !count(c, a, m, D.add(d, -1), 'skip')) kind = 'missed';
       } else if (isFlex(p)) {
         const left = target - done;
-        if (left > 0) kind = left >= D.span(d, D.min(D.add(ws, 6), g.end)) ? 'due' : 'open';
+        if (left > 0) kind = left >= D.span(d, D.min(D.add(ws, 6), g.end)) || placedOn(c, a, p, d) ? 'due' : 'open';
       } else if (fixedOn(a, g, d)) kind = 'due';
       else {
         const before = D.range(ws, D.add(d, -1)).filter(x => fixedOn(a, g, x)).length;
@@ -136,7 +143,7 @@ export function dayItems(c, d) {
     }
   }
   const order = { due: 0, open: 1, missed: 2 };
-  return out.sort((x, y) => order[x.kind] - order[y.kind] || !!y.span?.soon - !!x.span?.soon || (x.action.time || '99').localeCompare(y.action.time || '99'));
+  return out.sort((x, y) => order[x.kind] - order[y.kind] || !!y.span?.soon - !!x.span?.soon || (timeOn(c, x.action, d) || '99').localeCompare(timeOn(c, y.action, d) || '99'));
 }
 /* 할 때마다 내용이 달라지는 목표인지. 고르지 않은 옛 목표는 하루 단위로 적어 둔 것이 있는 완성형과 탐색형만 그렇게 본다. */
 export const varies = (c, g) => g.config.vary ?? ((g.form === 'done' || g.form === 'find') && c.allParts.get(g.id).some(x => x.level === 'day'));

@@ -10,15 +10,16 @@ import { startLink } from './sync/control.js';
 import './ui/link.js';
 import { view as home } from './views/home.js';
 import { view as today } from './views/today.js';
-import { view as week } from './views/week.js';
+import { view as week, record } from './views/week.js';
+import { view as month } from './views/month.js';
 import { view as year } from './views/year.js';
 import { list, detail } from './views/goals.js';
 import { view as create } from './views/create.js';
 import { view as review } from './views/review.js';
 import { view as settings, applyLook } from './views/settings.js';
 
-Object.entries({ home, today, week, year, goals: list, goal: detail, new: create, review, settings }).forEach(([k, v]) => route(k, v));
-const NAV = [['home', '대시보드', 'home'], ['today', '오늘', 'today'], ['week', '이번 주', 'week'], ['year', '한 해', 'year'], ['goals', '목표', 'goals']];
+Object.entries({ home, today, week, record, month, year, goals: list, goal: detail, new: create, review, settings }).forEach(([k, v]) => route(k, v));
+const NAV = [['home', '대시보드', 'home'], ['today', '오늘', 'today'], ['week', '시간표', 'week'], ['year', '한 해', 'year'], ['goals', '목표', 'goals']];
 setShell(view => {
   // 메뉴는 한 번만 그리고 고른 표시만 바꾼다. 다시 그리면 펴지던 움직임과 키보드 위치가 끊긴다.
   const nav = $('#nav');
@@ -33,7 +34,7 @@ document.addEventListener('savestatus', () => {
 on({ retry, skipNav: () => $('#main').focus() });
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select,dialog')) return;
-  const to = { KeyD: 'home', KeyT: 'today', KeyW: 'week', KeyY: 'year', KeyG: 'goals', KeyN: 'new' }[e.code]; if (to) { e.preventDefault(); go(to); }
+  const to = { KeyD: 'home', KeyT: 'today', KeyW: 'week', KeyM: 'month', KeyY: 'year', KeyG: 'goals', KeyN: 'new' }[e.code]; if (to) { e.preventDefault(); go(to); }
 });
 // 칸에 적던 중에 창을 닫아도 마지막 내용까지 남긴다.
 window.addEventListener('pagehide', () => { if (!store.closed) document.activeElement?.blur(); });
@@ -46,7 +47,7 @@ setInterval(() => {
   const t = D.today(); if (t !== day) { day = t; rung.clear(); if (!$('#dialog').open) render(); }
   if (store.demo || !setting('notify', false) || !('Notification' in window) || Notification.permission !== 'granted') return;
   const n = new Date(), now = `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`;
-  for (const i of P.dayItems(ctxOf(), t)) if (i.kind === 'due' && !i.log && i.action.time === now && !rung.has(i.key)) { rung.add(i.key); new Notification(i.action.title, { body: i.goal.title, tag: `${t}${i.key}` }); }
+  for (const i of P.dayItems(ctxOf(), t)) if (i.kind === 'due' && !i.log && P.timeOn(ctxOf(), i.action, t) === now && !rung.has(i.key)) { rung.add(i.key); new Notification(i.action.title, { body: i.goal.title, tag: `${t}${i.key}` }); }
 }, 20000);
 
 const page = uid();
